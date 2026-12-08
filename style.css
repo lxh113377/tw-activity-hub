@@ -93,3 +93,32 @@ td:nth-child(3){color:var(--mint);font-weight:600}
   nav{display:none}
   .hero{padding:56px 0 40px}
 }
+
+/* ===== 修订块 v2：层级修复 / 时间轴 / 导出 / 计数动画 ===== */
+.bar{ z-index:60 }
+.hero{ padding-top:104px }
+.badge{ position:relative; z-index:1 }
+
+.timeline{ list-style:none; margin-top:30px; position:relative; padding-left:26px }
+.timeline::before{
+  content:""; position:absolute; left:6px; top:8px; bottom:8px; width:2px;
+  background:linear-gradient(180deg,var(--mint),rgba(78,168,255,.15));
+}
+.timeline li{ position:relative; padding:0 0 26px 22px }
+.timeline li::before{
+  content:""; position:absolute; left:-26px; top:9px; width:10px; height:10px; border-radius:50%;
+  background:var(--bg); border:2px solid var(--mint); box-shadow:0 0 0 4px rgba(34,211,166,.10);
+}
+.tl-when{ font-size:12px; letter-spacing:.14em; color:var(--blue); font-variant-numeric:tabular-nums }
+.tl-title{ font-size:16.5px; font-weight:700; margin:4px 0 5px }
+.tl-desc{ font-size:13.5px; color:var(--sub); max-width:46em }
+.tl-tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:9px }
+.tl-tags i{
+  font-style:normal; font-size:11.5px; letter-spacing:.08em; color:var(--sub);
+  border:1px solid var(--line); border-radius:6px; padding:2px 9px; background:#0E1726;
+}
+td .rep{ display:inline-block; margin-left:8px; font-size:11px; letter-spacing:.06em; color:#FFB86B }
+tr.same td{ background:rgba(255,184,107,.05) }
+@media(max-width:800px){
+  .timeline{ padding-left:20px }
+}

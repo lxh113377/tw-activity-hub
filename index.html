@@ -19,6 +19,7 @@
     </a>
     <nav>
       <a href="#tool">排班工具</a>
+      <a href="#flow">活动时间轴</a>
       <a href="#data">数据</a>
       <a href="#about">关于</a>
     </nav>
@@ -31,16 +32,16 @@
     <h1>把一场活动<br /><span class="grad">排明白</span>。</h1>
     <p class="sub">我是 TW。做学生工作两年，最常干的活是把人、时间、场地对齐。下面这个排班工具是我自己写的，直接用。</p>
     <div class="quick">
-      <div><b id="qPeople">0</b><span>参与人数</span></div>
-      <div><b id="qSlots">0</b><span>总班次</span></div>
-      <div><b id="qHours">0</b><span>人均时长(h)</span></div>
+      <div><b id="qPeople">6</b><span>参与人数</span></div>
+      <div><b id="qSlots">8</b><span>总班次</span></div>
+      <div><b id="qHours">2.7</b><span>人均时长(h)</span></div>
     </div>
   </section>
 
   <section id="tool" class="panel">
     <div class="panel-head">
       <h2>活动排班生成器</h2>
-      <p>填入人数与班次，按"每人尽量不连排"的规则排出值班表，可复制。</p>
+      <p>填入人数与班次，按"每人尽量不连排"的规则排出值班表。可导出 CSV 贴进群公告。</p>
     </div>
     <form class="controls" id="form">
       <label>参与人数
@@ -54,6 +55,7 @@
       </label>
       <button type="submit" class="go">生成排班</button>
       <button type="button" class="ghost" id="copyBtn">复制结果</button>
+      <button type="button" class="ghost" id="csvBtn">导出 CSV</button>
     </form>
     <div class="table-wrap">
       <table id="table">
@@ -64,18 +66,27 @@
     <p class="hint" id="hint">生成后会自动检查是否有人连排。</p>
   </section>
 
+  <section id="flow" class="panel">
+    <div class="panel-head">
+      <h2>这学期的活动时间轴</h2>
+      <p>12 场里挑了 6 场有代表性的。每场都留下一张表：谁几点到、干什么、找谁。</p>
+    </div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
   <section id="data" class="panel">
     <div class="panel-head">
       <h2>这学期的数据</h2>
-      <p>自己记的，不是估算。</p>
+      <p>自己记的，不是估算。数字改成从 0 数上来，是这半年一场场垒出来的。</p>
     </div>
     <div class="cards">
-      <div class="stat"><b>12</b><span>统筹活动场次</span></div>
-      <div class="stat"><b>86</b><span>排过班的人次</span></div>
-      <div class="stat"><b>3</b><span>带过的干事小组</span></div>
-      <div class="stat"><b>0</b><span>因排班冲突返工</span></div>
+      <div class="stat"><b data-count="12">0</b><span>统筹活动场次</span></div>
+      <div class="stat"><b data-count="86">0</b><span>排过班的人次</span></div>
+      <div class="stat"><b data-count="3">0</b><span>带过的干事小组</span></div>
+      <div class="stat"><b data-count="0">0</b><span>因排班冲突返工</span></div>
     </div>
     <div class="bars" id="bars"></div>
+    <p class="hint">上面四条是自评（满分 100），不是测评结果。</p>
   </section>
 
   <section id="about" class="panel">

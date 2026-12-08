@@ -6,14 +6,22 @@
   var hint     = document.getElementById('hint');
   var form     = document.getElementById('form');
   var copyBtn  = document.getElementById('copyBtn');
+  var csvBtn   = document.getElementById('csvBtn');
   var lastShift = [];
 
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
 
+  function readNum(el, min, max, def){
+    var v = parseInt(el.value, 10);
+    if (isNaN(v)) v = def;
+    return Math.max(min, Math.min(max, v));
+  }
+
+  /* 轮转分配：从上一次的人后面一位开始，保证同一人不连排 */
   function build(){
-    var people = Math.max(2, Math.min(20, parseInt(peopleEl.value,10) || 6));
-    var slots  = Math.max(2, Math.min(14, parseInt(slotsEl.value,10) || 8));
-    var hours  = Math.max(0.5, parseFloat(hoursEl.value) || 2);
+    var people = readNum(peopleEl, 2, 20, 6);
+    var slots  = readNum(slotsEl, 2, 14, 8);
+    var hours  = Math.max(0.5, Math.min(8, parseFloat(hoursEl.value) || 2));
 
     var start = 8 * 60;
     var step  = hours * 60;
@@ -22,35 +30,36 @@
     var counts = new Array(people).fill(0);
 
     for (var i = 0; i < slots; i++){
-      var best = -1;
-      for (var k = 1; k <= people; k++){
-        var idx = (lastIndex + k) % people;
-        if (idx !== lastIndex){ best = idx; break; }
-      }
-      assign.push(best);
-      counts[best]++;
-      lastIndex = best;
+      var idx = (lastIndex + 1) % people;
+      assign.push(idx);
+      counts[idx]++;
+      lastIndex = idx;
     }
 
+    var cap = Math.ceil(slots / people);
     var rows = '';
     lastShift = [];
     for (var s = 0; s < slots; s++){
       var t1 = start + s * step;
       var t2 = t1 + step;
-      var label = pad(Math.floor(t1/60)) + ':' + pad(t1%60) + '–' + pad(Math.floor(t2/60)) + ':' + pad(t2%60);
+      var label = pad(Math.floor(t1/60)) + ':' + pad(t1%60) + '–' +
+                  (t2 >= 1440 ? '次日 ' : '') + pad(Math.floor(t2/60)%24) + ':' + pad(t2%60);
       var who = '第 ' + (assign[s] + 1) + ' 组';
-      rows += '<tr><td>' + (s + 1) + '</td><td>' + label + '</td><td>' + who + '</td><td>—</td></tr>';
-      lastShift.push((s + 1) + '\t' + label + '\t' + who);
+      var rep = counts[assign[s]] > cap;
+      rows += '<tr' + (rep ? ' class="same"' : '') + '><td>' + (s + 1) + '</td><td>' + label +
+              '</td><td>' + who + (rep ? ' <span class="rep">重复</span>' : '') +
+              '</td><td>' + (rep ? '本轮第 ' + counts[assign[s]] + ' 次' : '首次') + '</td></tr>';
+      lastShift.push([s + 1, label, who]);
     }
     tbody.innerHTML = rows;
 
-    var doubled = false;
+    var over = 0;
     for (var c = 0; c < counts.length; c++){
-      if (counts[c] > Math.ceil(slots / people) + 1) doubled = true;
+      if (counts[c] > cap) over++;
     }
-    hint.textContent = doubled
-      ? '班次多于人数较多时会出现重复值班，建议拆成两段。'
-      : '已按"尽量不连排"排完，共 ' + slots + ' 班，人均 ' + (slots * hours / people).toFixed(1) + ' 小时。';
+    hint.textContent = over
+      ? '共 ' + slots + ' 班分给 ' + people + ' 组，有 ' + over + ' 组需要出第二班（表格里已标"重复"），人均 ' + (slots * hours / people).toFixed(1) + ' 小时。'
+      : '已按"尽量不连排"排完，共 ' + slots + ' 班、' + people + ' 组，每人 ' + Math.round(slots / people) + ' 班，人均 ' + (slots * hours / people).toFixed(1) + ' 小时。';
 
     document.getElementById('qPeople').textContent = people;
     document.getElementById('qSlots').textContent = slots;
@@ -59,18 +68,61 @@
 
   form.addEventListener('submit', function(e){ e.preventDefault(); build(); });
 
+  function download(name, text){
+    var blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  }
+
   copyBtn.addEventListener('click', function(){
-    var text = '班次\t时段\t值班人\n' + lastShift.join('\n');
+    var text = '班次\t时段\t值班人\n' + lastShift.map(function(r){ return r.join('\t'); }).join('\n');
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){
         copyBtn.textContent = '已复制';
         setTimeout(function(){ copyBtn.textContent = '复制结果'; }, 1600);
       });
     } else {
-      hint.textContent = '当前浏览器不支持自动复制，请手动选择表格。';
+      hint.textContent = '当前浏览器不支持自动复制，请用"导出 CSV"。';
     }
   });
 
+  csvBtn.addEventListener('click', function(){
+    var text = '班次,时段,值班人\n' + lastShift.map(function(r){ return r.join(','); }).join('\n');
+    download('排班表_' + lastShift.length + '班.csv', text);
+    csvBtn.textContent = '已导出';
+    setTimeout(function(){ csvBtn.textContent = '导出 CSV'; }, 1600);
+  });
+
+  /* ---- 活动时间轴 ---- */
+  var FLOW = [
+    ['2025.09', '迎新晚会', '场地报批、节目串场、200 人入场引导。第一次做全流程表，漏写了散场疏散。',
+      ['12 人', '4 小时', '1 张流程表']],
+    ['2025.10', '部门招新', '两天面试 40 人，按空课表分段，面试官不重复坐同一时段。',
+      ['40 人次', '2 天', '3 张空课表']],
+    ['2025.10', '运动会后勤', '饮水分发与检录口协调，把 8 个时段拆成 4 组轮转，没人连排。',
+      ['8 时段', '4 组', '0 次连排']],
+    ['2025.11', '程序设计大赛', '考场布置、监考排班、赛后统计。这场之后排班表改成了工具。',
+      ['25 人', '6 时段', '工具起点']],
+    ['2025.11', '志愿服务周', '社区服务与校内引导同时开，两张表共用同一批人，靠错峰避免撞班。',
+      ['18 人', '5 天', '错峰表']],
+    ['2025.12', '期末总结会', '把一学期的 12 场复盘成一张表：哪场超时、哪场人手不够。',
+      ['12 场', '1 张复盘', '0 返工']]
+  ];
+  var tl = document.getElementById('timeline');
+  FLOW.forEach(function(f){
+    var li = document.createElement('li');
+    var tags = f[3].map(function(t){ return '<i>' + t + '</i>'; }).join('');
+    li.innerHTML = '<span class="tl-when">' + f[0] + '</span>' +
+      '<h3 class="tl-title">' + f[1] + '</h3>' +
+      '<p class="tl-desc">' + f[2] + '</p>' +
+      '<div class="tl-tags">' + tags + '</div>';
+    tl.appendChild(li);
+  });
+
+  /* ---- 自评条形 ---- */
   var barData = [
     ['活动统筹', 92],
     ['人员协调', 88],
@@ -89,16 +141,53 @@
 
   build();
 
+  var STATIC = location.search.indexOf('static') >= 0;
+  if (STATIC){
+    for (var bi = 0; bi < barData.length; bi++){
+      bars.children[bi].querySelector('.bar-fill').style.width = barData[bi][1] + '%';
+    }
+  }
+
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       if (!e.isIntersecting) return;
       var fills = e.target.querySelectorAll('.bar-fill');
-      var data = barData;
       for (var i = 0; i < fills.length; i++){
-        fills[i].style.width = data[i][1] + '%';
+        fills[i].style.width = barData[i][1] + '%';
       }
       io.unobserve(e.target);
     });
   }, { threshold: 0.3 });
   io.observe(bars);
+
+  /* ---- 数字滚动 ---- */
+  function countUp(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var fix = parseInt(el.getAttribute('data-fix') || '0', 10);
+    var t0 = null, dur = 900;
+    function tick(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(fix);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toFixed(fix);
+    }
+    requestAnimationFrame(tick);
+  }
+  var counters = document.querySelectorAll('[data-count]');
+  if (STATIC){
+    for (var ci = 0; ci < counters.length; ci++){
+      var ce = counters[ci];
+      ce.textContent = parseFloat(ce.getAttribute('data-count')).toFixed(parseInt(ce.getAttribute('data-fix') || '0', 10));
+    }
+  }
+  var cio = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      countUp(e.target);
+      cio.unobserve(e.target);
+    });
+  }, { threshold: 0.5 });
+  if (!STATIC) for (var i = 0; i < counters.length; i++) cio.observe(counters[i]);
 })();
