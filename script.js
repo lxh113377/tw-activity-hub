@@ -26,6 +26,7 @@
     var start = 8 * 60;
     var step  = hours * 60;
     var assign = [];
+    var seq = [];
     var lastIndex = -1;
     var counts = new Array(people).fill(0);
 
@@ -33,10 +34,10 @@
       var idx = (lastIndex + 1) % people;
       assign.push(idx);
       counts[idx]++;
+      seq.push(counts[idx]);
       lastIndex = idx;
     }
 
-    var cap = Math.ceil(slots / people);
     var rows = '';
     lastShift = [];
     for (var s = 0; s < slots; s++){
@@ -45,21 +46,26 @@
       var label = pad(Math.floor(t1/60)) + ':' + pad(t1%60) + '–' +
                   (t2 >= 1440 ? '次日 ' : '') + pad(Math.floor(t2/60)%24) + ':' + pad(t2%60);
       var who = '第 ' + (assign[s] + 1) + ' 组';
-      var rep = counts[assign[s]] > cap;
+      var rep = seq[s] > 1;
       rows += '<tr' + (rep ? ' class="same"' : '') + '><td>' + (s + 1) + '</td><td>' + label +
               '</td><td>' + who + (rep ? ' <span class="rep">重复</span>' : '') +
-              '</td><td>' + (rep ? '本轮第 ' + counts[assign[s]] + ' 次' : '首次') + '</td></tr>';
+              '</td><td>' + (rep ? '本轮第 ' + seq[s] + ' 次' : '首次') + '</td></tr>';
       lastShift.push([s + 1, label, who]);
     }
     tbody.innerHTML = rows;
 
-    var over = 0;
-    for (var c = 0; c < counts.length; c++){
-      if (counts[c] > cap) over++;
+    var maxC = 0, minC = slots;
+    for (var c2 = 0; c2 < counts.length; c2++){
+      if (counts[c2] > maxC) maxC = counts[c2];
+      if (counts[c2] < minC) minC = counts[c2];
     }
-    hint.textContent = over
-      ? '共 ' + slots + ' 班分给 ' + people + ' 组，有 ' + over + ' 组需要出第二班（表格里已标"重复"），人均 ' + (slots * hours / people).toFixed(1) + ' 小时。'
-      : '已按"尽量不连排"排完，共 ' + slots + ' 班、' + people + ' 组，每人 ' + Math.round(slots / people) + ' 班，人均 ' + (slots * hours / people).toFixed(1) + ' 小时。';
+    var nMax = 0;
+    for (var c3 = 0; c3 < counts.length; c3++){ if (counts[c3] === maxC) nMax++; }
+    var uni = (minC === maxC)
+      ? '每人 ' + minC + ' 班'
+      : (people - nMax) + ' 组各 ' + minC + ' 班、' + nMax + ' 组各 ' + maxC + ' 班';
+    hint.textContent = '已按"尽量不连排"排完，共 ' + slots + ' 班分给 ' + people + ' 组：' + uni +
+      '，人均 ' + (slots * hours / people).toFixed(1) + ' 小时。';
 
     document.getElementById('qPeople').textContent = people;
     document.getElementById('qSlots').textContent = slots;
@@ -190,4 +196,24 @@
     });
   }, { threshold: 0.5 });
   if (!STATIC) for (var i = 0; i < counters.length; i++) cio.observe(counters[i]);
+})();
+
+/* nav scroll highlight */
+(function(){
+  var navSel = '.bar nav a';
+  var links = [].slice.call(document.querySelectorAll(navSel));
+  if (!links.length) return;
+  var map = {};
+  links.forEach(function(a){ var id = a.getAttribute('href').slice(1); var el = document.getElementById(id); if (el) map[id] = { el: el, a: a }; });
+  function sync(){
+    var y = window.scrollY + window.innerHeight * 0.3, cur = null;
+    Object.keys(map).forEach(function(id){ if (map[id].el.offsetTop <= y) cur = id; });
+    var keys = Object.keys(map);
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = keys[keys.length - 1];
+    if (!cur) cur = keys.length ? keys[0] : null;
+    links.forEach(function(a){ a.classList.toggle('on', a === (cur && map[cur].a)); });
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
+  sync();
 })();

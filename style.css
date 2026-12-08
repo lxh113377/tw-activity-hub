@@ -122,3 +122,14 @@ tr.same td{ background:rgba(255,184,107,.05) }
 @media(max-width:800px){
   .timeline{ padding-left:20px }
 }
+
+/* ===== nav scroll highlight ===== */
+.bar nav a{ position:relative; transition:color .2s, background .2s }
+.bar nav a::after{ content:""; position:absolute; left:50%; bottom:-7px; width:0; height:2px; background:#22D3A6; transform:translateX(-50%); transition:width .28s cubic-bezier(.22,.9,.24,1); border-radius:2px }
+.bar nav a.on{ color:#22D3A6 }
+.bar nav a.on::after{ width:100% }
+
+@media(max-width:520px){ .table-wrap table th:first-child, .table-wrap table td:first-child{ min-width:44px; white-space:nowrap } th,td{ padding:10px 11px } }
+
+/* ===== 键盘可达性：焦点可见 ===== */
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible{ outline:2px dashed #22D3A6; outline-offset:3px; border-radius:6px }
