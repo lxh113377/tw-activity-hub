@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0A1424"/><stop offset="1" stop-color="#12263F"/>
+</linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#22D3A6"/><stop offset="1" stop-color="#38BDF8"/>
+</linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g stroke="#1E3A5F" stroke-width="1" opacity="0.7">
+<path d="M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512"/>
+<path d="M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512"/>
+</g>
+<g stroke="url(#line)" stroke-width="2.5" fill="none" opacity="0.95">
+<polygon points="256,92 398,174 398,338 256,420 114,338 114,174" />
+</g>
+<g stroke="#22D3A6" stroke-width="1.6" opacity="0.65">
+<path d="M256,92 L256,256 L398,338 M256,256 L114,338 M114,174 L256,256 L398,174"/>
+</g>
+<g fill="#22D3A6">
+<circle cx="256" cy="92" r="7"/><circle cx="398" cy="174" r="6"/><circle cx="398" cy="338" r="6"/>
+<circle cx="256" cy="420" r="6"/><circle cx="114" cy="338" r="6"/><circle cx="114" cy="174" r="6"/><circle cx="256" cy="256" r="9"/>
+</g>
+<rect x="176" y="228" width="160" height="56" rx="10" fill="#08111F" opacity="0.92"/>
+<text x="256" y="268" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="40" font-weight="700" fill="#7CF2CE" letter-spacing="4">TW</text>
+<g fill="#38BDF8" opacity="0.5">
+<rect x="176" y="300" width="40" height="4" rx="2"/><rect x="224" y="300" width="66" height="4" rx="2"/><rect x="298" y="300" width="38" height="4" rx="2"/>
+</g>
+</svg>
