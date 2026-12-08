@@ -12,3 +12,7 @@ HTML + CSS + 原生 JavaScript。网格背景、玻璃拟态卡片、Intersectio
 
 ## 预览
 https://lxh113377.github.io/tw-activity-hub/
+
+## 作者
+
+<img src="avatar.png" width="160" alt="author avatar">
